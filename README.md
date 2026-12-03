@@ -13,7 +13,7 @@ separate Flask API that reads Firestore data.
 ## Frontend
 
 The frontend connects to the local Garden Guard API at
-`http://localhost:5000` by default. Routes are centralized in
+`http://localhost:5001` by default. Routes are centralized in
 `public/api.js`, including collection and document-detail methods for events,
 motion, and soil moisture.
 

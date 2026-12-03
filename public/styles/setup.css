@@ -1,7 +1,7 @@
 :root {
   font-family: Georgia, "Times New Roman", serif;
   color: #18352a;
-  background: #edf4ec;
+  background: #f6f1ed;
 }
 
 * {
@@ -14,22 +14,38 @@ body {
   display: grid;
   place-items: start center;
   padding: 64px 24px 24px;
-  background: linear-gradient(145deg, #fbfcf8 0%, #e5f0e3 100%);
+  background:
+    radial-gradient(
+      circle at 8% 12%,
+      rgba(255, 216, 222, 0.72),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(226, 216, 248, 0.7),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 84% 90%,
+      rgba(255, 231, 187, 0.62),
+      transparent 32%
+    ),
+    linear-gradient(145deg, #fffdfa 0%, #f2eee8 100%);
 }
 
 .page {
   width: min(100%, 560px);
   padding: 32px 28px 28px;
-  border: 1px solid #d7e5d4;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 24px 55px rgba(32, 66, 42, 0.13);
+  border: 1px solid rgba(233, 221, 216, 0.95);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 28px 70px rgba(100, 69, 73, 0.13);
 }
 
 h1 {
   margin: 0;
   padding-bottom: 24px;
-  border-bottom: 1px solid #e4ede2;
+  border-bottom: 1px solid #efe5e1;
   font-size: clamp(1.8rem, 6vw, 2.6rem);
   font-weight: 500;
   text-align: center;
@@ -65,6 +81,16 @@ h1 {
   text-align: center;
 }
 
+.progress-step:nth-child(2) {
+  background: #f7e8ce;
+  color: #a76e35;
+}
+
+.progress-step:nth-child(3) {
+  background: #e9e2f4;
+  color: #775f9e;
+}
+
 .progress-step.active {
   background: #5e8f5b;
   color: #fff;
@@ -87,9 +113,9 @@ select {
   width: 100%;
   min-height: 44px;
   padding: 0 10px;
-  border: 1px solid #c9dcc8;
-  border-radius: 7px;
-  background: #f7fbf5;
+  border: 1px solid #d9e3d4;
+  border-radius: 10px;
+  background: #fbfaf6;
   color: #234936;
   font:
     0.88rem -apple-system,
@@ -122,9 +148,9 @@ a {
   align-items: center;
   justify-content: center;
   padding: 0 14px;
-  border: 1px solid #c9dcc8;
-  border-radius: 7px;
-  background: #f7fbf5;
+  border: 1px solid #d9e3d4;
+  border-radius: 10px;
+  background: #f6f8f2;
   color: #234936;
   font:
     0.85rem Georgia,
@@ -141,7 +167,8 @@ a:hover {
 }
 
 .primary {
-  background: #dcebd8;
+  background: #e4eedc;
+  border-color: #cbdcc2;
 }
 
 @media (max-width: 480px) {
@@ -156,4 +183,75 @@ a:hover {
   .actions {
     flex-direction: column-reverse;
   }
+}
+
+body.dark-mode {
+  color-scheme: dark;
+  color: #f2eadc;
+  background:
+    radial-gradient(
+      circle at 10% 12%,
+      rgba(103, 63, 83, 0.34),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(57, 99, 73, 0.3),
+      transparent 30%
+    ),
+    linear-gradient(145deg, #171d1b 0%, #252b27 100%);
+}
+
+body.dark-mode .page {
+  background: #252f2a;
+  border-color: #4a5d50;
+  box-shadow: 0 28px 70px rgba(5, 12, 9, 0.46);
+}
+
+body.dark-mode h1 {
+  border-color: #46594b;
+  color: #f4e8d5;
+}
+
+body.dark-mode .intro,
+body.dark-mode small {
+  color: #bdc9b8;
+}
+
+body.dark-mode label {
+  color: #f2eadc;
+}
+
+body.dark-mode .progress-step {
+  background: #344139;
+  color: #c1c9b9;
+}
+
+body.dark-mode .progress-step.active {
+  background: #638b60;
+  color: #fffaf0;
+}
+
+body.dark-mode input,
+body.dark-mode select {
+  background: #202a24;
+  border-color: #5b7060;
+  color: #f2eadc;
+}
+
+body.dark-mode button,
+body.dark-mode a {
+  background: #344139;
+  border-color: #5b7060;
+  color: #f2eadc;
+}
+
+body.dark-mode button:hover,
+body.dark-mode a:hover {
+  background: #405246;
+}
+
+body.dark-mode .primary {
+  background: #435d45;
+  border-color: #6a8966;
 }

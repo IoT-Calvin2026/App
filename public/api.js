@@ -1,7 +1,7 @@
 const apiBaseUrl =
   window.GARDEN_GUARD_API_BASE_URL ||
   localStorage.getItem("garden-guard-api-base-url") ||
-  "http://localhost:5000";
+  "http://localhost:5001";
 
 const apiUrl = (path) => `${apiBaseUrl.replace(/\/$/, "")}${path}`;
 
@@ -10,7 +10,9 @@ const get = async (path) => {
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`);
+    const error = new Error(`Request failed: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 };
