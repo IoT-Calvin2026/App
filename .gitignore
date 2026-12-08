@@ -65,13 +65,6 @@ node_modules/
 # dotenv environment variables file
 .env
 
-# Firebase Admin credentials
-**/firebase-service-account.json
-
-# Python runtime files
-**/__pycache__/
-*.py[cod]
-
 # macOS metadata
 .DS_Store
 
