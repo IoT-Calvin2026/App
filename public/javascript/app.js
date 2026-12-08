@@ -1,3 +1,5 @@
+import { gardenGuardApi } from "../api.js?v=9";
+
 const menuTrigger = document.querySelector(".menu-trigger");
 const menuPanel = document.querySelector(".menu-panel");
 const menuLabel = document.querySelector(".menu-label");
@@ -7,8 +9,10 @@ const weatherPanel = document.querySelector(".weather-panel");
 const settingsTrigger = document.querySelector(".settings");
 const settingsPanel = document.querySelector(".settings-panel");
 const darkModeToggle = document.querySelector(".dark-mode-toggle");
+const temperatureUnitToggles = document.querySelectorAll(
+  ".temperature-unit-toggle",
+);
 const contentViews = document.querySelectorAll(".content-view");
-const userImage = document.querySelector(".user-image");
 const productOptions = document.querySelectorAll(".product-card");
 const backToProductsButtons = document.querySelectorAll(".back-to-products");
 const backToDashboardButtons = document.querySelectorAll(".back-to-dashboard");
@@ -44,6 +48,8 @@ const dropdowns = [
   { trigger: weatherTrigger, panel: weatherPanel, wrapper: ".weather-wrap" },
   { trigger: settingsTrigger, panel: settingsPanel, wrapper: ".settings-wrap" },
 ];
+let gardenDataLoadId = 0;
+let firestoreWeatherEvent = null;
 
 const getReadingValue = (reading, keys) => {
   if (!reading || typeof reading !== "object") return null;
@@ -56,84 +62,224 @@ const formatReading = (value, suffix = "") =>
     ? "--"
     : `${value}${suffix}`;
 
+const getDocuments = (result) => {
+  if (result.status !== "fulfilled") return null;
+  const value = result.value;
+  return Array.isArray(value) ? value : value?.items || value?.documents || [];
+};
+
+const getEventTimestamp = (event) => {
+  const timestamp = event.timestamp || event.createdAt || event.created_at;
+  const milliseconds = timestamp ? Date.parse(timestamp) : 0;
+  return Number.isFinite(milliseconds) ? milliseconds : 0;
+};
+
 const setText = (element, value) => {
   if (element) element.textContent = value;
 };
 
+const applyFirestoreWeather = (event) => {
+  const conditions = getReadingValue(event, [
+    "localConditions",
+    "nws_conditions",
+  ]);
+  const temperature = getReadingValue(event, ["localTemperature", "temp"]);
+  if (conditions === null && temperature === null) return;
+
+  firestoreWeatherEvent = event;
+  const timestamp = getEventTimestamp(event);
+  const temperatureUnit = getReadingValue(event, [
+    "temperatureUnit",
+    "temperature_unit",
+  ]);
+  const temperatureSuffix =
+    temperatureUnit === "celsius"
+      ? " °C"
+      : temperatureUnit === "fahrenheit"
+        ? " °F"
+        : "°";
+
+  if (conditions !== null) {
+    setText(weatherCondition, conditions);
+    setText(dashboardWeatherNote, conditions);
+  }
+  if (temperature !== null) {
+    const formattedTemperature = formatReading(temperature, temperatureSuffix);
+    setText(weatherTemperature, formattedTemperature);
+    setText(dashboardTemperature, formattedTemperature);
+  }
+  setText(
+    weatherLocation,
+    timestamp
+      ? `Garden Guard · Updated ${new Date(timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+      : "Garden Guard local reading",
+  );
+};
+
+const setSystemHealthStatus = (color, label) => {
+  if (!systemHealthStatus) return;
+  systemHealthStatus.classList.remove(
+    "status-dot-green",
+    "status-dot-yellow",
+    "status-dot-red",
+  );
+  systemHealthStatus.classList.add(`status-dot-${color}`);
+  systemHealthStatus.setAttribute("aria-label", `System health: ${label}`);
+};
+
 const loadGardenData = async () => {
-  const [healthResult, latestResult, motionResult, eventsResult] =
+  const loadId = ++gardenDataLoadId;
+  const [healthResult, latestResult, soilResult, motionResult, eventsResult] =
     await Promise.allSettled([
-      window.gardenGuardApi.health(),
-      window.gardenGuardApi.latestReadings(),
-      window.gardenGuardApi.motion(),
-      window.gardenGuardApi.events(),
+      gardenGuardApi.health(),
+      gardenGuardApi.latestReadings(),
+      gardenGuardApi.soilMoisture(),
+      gardenGuardApi.motion(),
+      gardenGuardApi.events(),
     ]);
 
-  if (healthResult.status === "fulfilled") {
-    setText(systemHealthStatus, "Excellent");
-    setText(systemHealthNote, "All devices online");
-  } else {
-    setText(systemHealthStatus, "Offline");
-    setText(systemHealthNote, "Backend connection unavailable");
-  }
+  if (loadId !== gardenDataLoadId) return;
 
-  if (latestResult.status === "fulfilled") {
-    const latest = latestResult.value || {};
-    const soil =
-      latest.soil_moisture ||
-      latest.soilMoisture ||
-      latest.soil_moisture_reading;
-    const moisture = getReadingValue(soil, ["soil_moisture", "moisture", "value"]);
-    const temperature = getReadingValue(soil, ["temperature", "temperature_f"]);
-    const humidity = getReadingValue(soil, ["humidity", "relative_humidity"]);
-    const timestamp = getReadingValue(soil, ["timestamp", "created_at", "updated_at"]);
-    setText(dashboardSoilMoisture, formatReading(moisture, "%"));
-    setText(
-      dashboardSoilNote,
-      moisture === null ? "No soil reading available" : "Latest soil reading",
-    );
-    setText(sensorSoilMoisture, formatReading(moisture, "%"));
-    setText(
-      sensorSoilNote,
-      moisture === null ? "No soil reading available" : "Latest soil reading",
-    );
-    setText(sensorTemperature, formatReading(temperature, " F"));
-    setText(sensorHumidity, formatReading(humidity, "%"));
-    setText(sensorLastReading, timestamp ? new Date(timestamp).toLocaleString() : "--");
-    setText(sensorReadingNote, timestamp ? "Connection stable" : "No timestamp available");
-  } else {
-    setText(dashboardSoilNote, "Connect the readings endpoint to populate");
-    setText(sensorSoilNote, "Connect the readings endpoint to populate");
-  }
-
-  if (motionResult.status === "fulfilled") {
-    const motion = Array.isArray(motionResult.value)
-      ? motionResult.value
-      : motionResult.value?.items || motionResult.value?.documents || [];
-    setText(dashboardMotionAlerts, motion.length);
-    setText(dashboardMotionNote, "Latest motion records");
-  } else {
-    setText(dashboardMotionNote, "No motion data available");
-  }
-
-  if (eventsResult.status === "fulfilled") {
-    const events = Array.isArray(eventsResult.value)
-      ? eventsResult.value
-      : eventsResult.value?.items || eventsResult.value?.documents || [];
-    if (events.length) {
-      activityTimeline.replaceChildren(
-        ...events.slice(0, 5).map((event) => {
-          const item = document.createElement("li");
-          item.className = "timeline-item";
-          item.textContent =
-            event.description || event.message || event.type || "Garden event";
-          const detail = document.createElement("small");
-          detail.textContent = event.timestamp || event.created_at || "Recent";
-          item.append(detail);
-          return item;
-        }),
-      );
+  for (const result of [
+    healthResult,
+    latestResult,
+    soilResult,
+    motionResult,
+    eventsResult,
+  ]) {
+    if (result.status === "rejected") {
+      console.error("Firebase data request failed:", result.reason);
     }
+  }
+
+  if (
+    healthResult.status === "fulfilled" &&
+    healthResult.value?.status === "ok"
+  ) {
+    setSystemHealthStatus("green", "healthy");
+    setText(systemHealthNote, "Firestore connected");
+  } else {
+    setSystemHealthStatus("red", "offline");
+    setText(
+      systemHealthNote,
+      healthResult.reason?.code === "permission-denied"
+        ? "Firestore read denied; check Firebase rules"
+        : "Firebase connection unavailable",
+    );
+  }
+
+  const latest =
+    latestResult.status === "fulfilled" ? latestResult.value || {} : {};
+  applyFirestoreWeather(latest.events);
+  const soilDocuments =
+    soilResult.status === "fulfilled" && Array.isArray(soilResult.value)
+      ? soilResult.value
+      : null;
+  const soil =
+    latest.soil_moisture ||
+    latest.soilMoisture ||
+    latest.soil_moisture_reading ||
+    soilDocuments?.[0] ||
+    null;
+  const moisture = getReadingValue(soil, [
+    "soil_moisture",
+    "soilMoisture",
+    "moisture",
+    "value",
+  ]);
+  const temperature = getReadingValue(soil, ["temperature", "temperature_f"]);
+  const temperatureUnit = getReadingValue(soil, [
+    "temperatureUnit",
+    "temperature_unit",
+  ]);
+  const timestamp = getReadingValue(soil, [
+    "timestamp",
+    "createdAt",
+    "created_at",
+    "updated_at",
+  ]);
+  const soilNote =
+    moisture !== null
+      ? timestamp
+        ? "Latest timestamped Firestore reading"
+        : "Latest Firestore sensor reading"
+      : soilDocuments === null
+        ? "Firestore readings unavailable"
+        : soilDocuments.length
+          ? `${soilDocuments.length} records; no timestamps`
+          : "No Firestore readings";
+  const temperatureSuffix = temperatureUnit === "celsius" ? " °C" : " F";
+  const humidity = getReadingValue(soil, ["humidity", "relative_humidity"]);
+  setText(dashboardSoilMoisture, formatReading(moisture, "%"));
+  setText(dashboardSoilNote, soilNote);
+  setText(sensorSoilMoisture, formatReading(moisture, "%"));
+  setText(sensorSoilNote, soilNote);
+  setText(sensorTemperature, formatReading(temperature, temperatureSuffix));
+  setText(sensorHumidity, formatReading(humidity, "%"));
+  setText(
+    sensorLastReading,
+    timestamp ? new Date(timestamp).toLocaleString() : "--",
+  );
+  setText(
+    sensorReadingNote,
+    timestamp ? "Connection stable" : "No timestamped reading available",
+  );
+
+  const motion = getDocuments(motionResult);
+  if (motion) {
+    setText(dashboardMotionAlerts, motion.length);
+    const motionNote = motion.length
+      ? `${motion.length} motion events`
+      : "No motion events";
+    setText(dashboardMotionNote, motionNote);
+  } else {
+    setText(dashboardMotionNote, "Firestore motion data unavailable");
+  }
+
+  const events = getDocuments(eventsResult);
+  if (events) {
+    const recentEvents = [...events]
+      .sort((first, second) => getEventTimestamp(second) - getEventTimestamp(first))
+      .slice(0, 5);
+    const items = recentEvents.map((event) => {
+      const item = document.createElement("li");
+      item.className = "timeline-item";
+      item.textContent =
+        event.description ||
+        event.message ||
+        event.eventType ||
+        event.type ||
+        event.nws_conditions ||
+        "Garden event";
+      const detail = document.createElement("small");
+      const eventTimestamp = event.timestamp || event.createdAt || event.created_at;
+      const eventDate = eventTimestamp ? new Date(eventTimestamp) : null;
+      detail.textContent = [
+        event.localTemperature !== undefined
+          ? `${event.localTemperature}°`
+          : null,
+        event.localConditions,
+        eventDate && !Number.isNaN(eventDate.getTime())
+          ? eventDate.toLocaleString()
+          : "From Firestore",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      item.append(detail);
+      return item;
+    });
+    if (!items.length) {
+      const item = document.createElement("li");
+      item.className = "timeline-item";
+      item.textContent = "No recent Firestore events";
+      items.push(item);
+    }
+    activityTimeline.replaceChildren(...items);
+  } else {
+    const item = document.createElement("li");
+    item.className = "timeline-item";
+    item.textContent = "Firestore events unavailable";
+    activityTimeline.replaceChildren(item);
   }
 };
 
@@ -154,7 +300,6 @@ const toggleDropdown = (dropdown) => {
 };
 
 const savedDarkMode = localStorage.getItem("garden-guard-dark-mode") === "true";
-document.body.classList.toggle("dark-mode", savedDarkMode);
 darkModeToggle.checked = savedDarkMode;
 
 const updateMenuOptions = (activeView) => {
@@ -207,7 +352,9 @@ const getUserCoordinates = () => {
 
   if (!navigator.geolocation) {
     return Promise.reject(
-      new Error("Location is not available in this browser."),
+      new Error(
+        "Location access is unavailable. Open the dashboard on localhost or HTTPS.",
+      ),
     );
   }
 
@@ -224,7 +371,15 @@ const getUserCoordinates = () => {
         );
         resolve(coordinates);
       },
-      () => reject(new Error("Location permission was denied.")),
+      (error) => {
+        const message =
+          error.code === 1
+            ? "Allow location access and open the dashboard on localhost or HTTPS."
+            : error.code === 2
+              ? "Your current location is unavailable. Check device location services."
+              : "Location lookup timed out.";
+        reject(new Error(message));
+      },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 900000 },
     );
   });
@@ -239,8 +394,10 @@ const formatForecastDay = (dateString, index, timeZone) => {
 };
 
 const loadWeather = async () => {
-  weatherCondition.textContent = "Loading";
-  weatherLocation.textContent = "Finding your location...";
+  if (!firestoreWeatherEvent) {
+    weatherCondition.textContent = "Loading";
+    weatherLocation.textContent = "Finding your location...";
+  }
 
   try {
     const { latitude, longitude } = await getUserCoordinates();
@@ -256,22 +413,49 @@ const loadWeather = async () => {
       timezone: "auto",
       forecast_days: "4",
     });
-    const response = await fetch(
-      `https://api.open-meteo.com/v1/forecast?${params}`,
-    );
+    const controller = new AbortController();
+    const requestTimeout = window.setTimeout(() => controller.abort(), 12000);
+    let response;
+    try {
+      response = await fetch(
+        `https://api.open-meteo.com/v1/forecast?${params}`,
+        { signal: controller.signal },
+      );
+    } catch {
+      if (controller.signal.aborted) {
+        throw new Error("Weather request timed out.");
+      }
+      throw new Error("Could not reach the weather service. Check your connection.");
+    } finally {
+      window.clearTimeout(requestTimeout);
+    }
     if (!response.ok) throw new Error("Weather service is unavailable.");
     const weather = await response.json();
 
-    weatherCondition.textContent =
+    const currentCondition =
       weatherCodeLabels[weather.current.weather_code] || "Current conditions";
-    weatherLocation.textContent = `Your location · Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-    weatherTemperature.textContent = `${Math.round(weather.current.temperature_2m)} F`;
+    if (
+      getReadingValue(firestoreWeatherEvent, [
+        "localConditions",
+        "nws_conditions",
+      ]) === null
+    ) {
+      weatherCondition.textContent = currentCondition;
+      dashboardWeatherNote.textContent = currentCondition;
+    }
+    if (
+      getReadingValue(firestoreWeatherEvent, ["localTemperature", "temp"]) ===
+      null
+    ) {
+      weatherTemperature.textContent = `${Math.round(weather.current.temperature_2m)} F`;
+      dashboardTemperature.textContent = `${Math.round(weather.current.temperature_2m)} F`;
+    }
+    if (!firestoreWeatherEvent) {
+      weatherLocation.textContent = `Your location · Updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    }
     weatherHumidity.textContent = `${Math.round(weather.current.relative_humidity_2m)}%`;
     weatherWind.textContent = `${Math.round(weather.current.wind_speed_10m)} mph`;
     weatherRain.textContent = `${weather.hourly.precipitation_probability[0]}%`;
-    dashboardTemperature.textContent = `${Math.round(weather.current.temperature_2m)} F`;
-    dashboardWeatherNote.textContent =
-      weatherCodeLabels[weather.current.weather_code] || "Current conditions";
 
     weatherForecast.forEach((forecast, index) => {
       forecast.day.textContent = formatForecastDay(
@@ -284,15 +468,22 @@ const loadWeather = async () => {
         weatherCodeLabels[weather.daily.weather_code[index]] || "Variable";
     });
   } catch (error) {
-    weatherCondition.textContent = "Unavailable";
-    weatherLocation.textContent = `${error.message} Open weather to try again.`;
-    dashboardTemperature.textContent = "--";
-    dashboardWeatherNote.textContent = "Weather unavailable";
+    if (firestoreWeatherEvent) {
+      const timestamp = getEventTimestamp(firestoreWeatherEvent);
+      const updatedAt = timestamp
+        ? ` · Updated ${new Date(timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+        : "";
+      weatherLocation.textContent = `Garden Guard${updatedAt} · Forecast unavailable`;
+    } else {
+      weatherCondition.textContent = "Unavailable";
+      weatherLocation.textContent = `${error.message} Tap the sun to retry.`;
+      dashboardTemperature.textContent = "--";
+      dashboardWeatherNote.textContent = "Weather unavailable";
+    }
   }
 };
 
 loadWeather();
-loadGardenData();
 
 menuTrigger.addEventListener("click", () => {
   toggleDropdown(dropdowns[0]);
@@ -332,15 +523,6 @@ backToProductsButtons.forEach((button) => {
   });
 });
 
-userImage.addEventListener("click", () => {
-  menuLabel.textContent = "User Settings";
-  contentViews.forEach((view) => {
-    view.hidden = view.id !== "user-settings-view";
-  });
-  closeDropdown(dropdowns[0]);
-  updateMenuOptions("user-settings-view");
-});
-
 backToDashboardButtons.forEach((button) => {
   button.addEventListener("click", () => {
     menuLabel.textContent = "Home";
@@ -370,8 +552,23 @@ darkModeToggle.addEventListener("change", () => {
   );
 });
 
+temperatureUnitToggles.forEach((toggle) => {
+  toggle.addEventListener("change", () => {
+    if (!toggle.checked) {
+      toggle.checked = true;
+      return;
+    }
+
+    temperatureUnitToggles.forEach((otherToggle) => {
+      if (otherToggle !== toggle) otherToggle.checked = false;
+    });
+  });
+});
+
 document.addEventListener("click", (event) => {
   dropdowns.forEach((dropdown) => {
     if (!event.target.closest(dropdown.wrapper)) closeDropdown(dropdown);
   });
 });
+
+loadGardenData();

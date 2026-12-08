@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles/live-feed.css" />
   </head>
   <body>
+    <script src="javascript/theme.js"></script>
     <main class="page">
       <div class="topbar">
         <h1>Live Feed</h1>
@@ -18,7 +19,7 @@
       >
         <img
           class="camera-stream"
-          src="http://153.106.82.220:8000/stream.mjpg"
+          src="http://153.106.65.75:8000/stream.mjpg"
           alt="Live backyard camera feed"
         />
         <span class="camera-topline">
@@ -31,33 +32,14 @@
         </span>
       </div>
       <p class="status">Live camera stream</p>
-      <section class="photos" aria-label="Photo placeholders">
+      <section class="photos" aria-label="Garden photos">
         <h2 class="photos-heading">Photos</h2>
-        <div class="photo-grid">
-          <div
-            class="photo-placeholder"
-            role="img"
-            aria-label="Photo placeholder 1"
-          >
-            Photo 1
-          </div>
-          <div
-            class="photo-placeholder"
-            role="img"
-            aria-label="Photo placeholder 2"
-          >
-            Photo 2
-          </div>
-          <div
-            class="photo-placeholder"
-            role="img"
-            aria-label="Photo placeholder 3"
-          >
-            Photo 3
-          </div>
-        </div>
+        <p class="status" id="photo-status" role="status">
+          Loading motion photos...
+        </p>
+        <div class="photo-grid" id="photo-grid"></div>
       </section>
     </main>
-    <script src="javascript/live-feed.js"></script>
+    <script type="module" src="javascript/live-feed.js?v=9"></script>
   </body>
 </html>

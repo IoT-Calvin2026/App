@@ -10,155 +10,168 @@
     <link rel="stylesheet" href="styles/styles.css" />
   </head>
   <body>
+    <script src="javascript/theme.js"></script>
     <main class="app">
-      <div class="topbar">
-        <h1>Garden Guard</h1>
-      </div>
-
-      <nav class="controls" aria-label="Garden controls">
-        <div class="weather-wrap">
-          <button
-            class="weather"
-            type="button"
-            aria-label="Weather"
-            aria-expanded="false"
-            aria-controls="weather-panel"
-          >
-            <span class="weather-icon" aria-hidden="true">☀</span>
-          </button>
-          <section
-            class="weather-panel"
-            id="weather-panel"
-            aria-label="Current weather statistics"
-            hidden
-          >
-            <div class="weather-heading">
-              <span>Current weather</span>
-              <span class="weather-condition" id="weather-condition"
-                >Loading</span
-              >
-            </div>
-            <p class="weather-location" id="weather-location">
-              Finding your location...
-            </p>
-            <div class="weather-stats">
-              <div class="weather-stat">
-                <span class="weather-stat-label">Temperature</span>
-                <span class="weather-stat-value" id="weather-temperature"
-                  >--</span
+      <header class="topbar">
+        <nav class="controls" aria-label="Garden controls">
+          <div class="weather-wrap">
+            <button
+              class="weather"
+              type="button"
+              aria-label="Weather"
+              aria-expanded="false"
+              aria-controls="weather-panel"
+            >
+              <span class="weather-icon" aria-hidden="true">☀</span>
+            </button>
+            <section
+              class="weather-panel"
+              id="weather-panel"
+              aria-label="Current weather statistics"
+              hidden
+            >
+              <div class="weather-heading">
+                <span>Current weather</span>
+                <span class="weather-condition" id="weather-condition"
+                  >Loading</span
                 >
               </div>
-              <div class="weather-stat">
-                <span class="weather-stat-label">Humidity</span>
-                <span class="weather-stat-value" id="weather-humidity">--</span>
+              <p class="weather-location" id="weather-location">
+                Finding your location...
+              </p>
+              <div class="weather-stats">
+                <div class="weather-stat">
+                  <span class="weather-stat-label">Temperature</span>
+                  <span class="weather-stat-value" id="weather-temperature"
+                    >--</span
+                  >
+                </div>
+                <div class="weather-stat">
+                  <span class="weather-stat-label">Humidity</span>
+                  <span class="weather-stat-value" id="weather-humidity">--</span>
+                </div>
+                <div class="weather-stat">
+                  <span class="weather-stat-label">Wind</span>
+                  <span class="weather-stat-value" id="weather-wind">--</span>
+                </div>
+                <div class="weather-stat">
+                  <span class="weather-stat-label">Rain chance</span>
+                  <span class="weather-stat-value" id="weather-rain">--</span>
+                </div>
               </div>
-              <div class="weather-stat">
-                <span class="weather-stat-label">Wind</span>
-                <span class="weather-stat-value" id="weather-wind">--</span>
+              <div class="forecast" aria-label="Four day forecast">
+                <span class="forecast-day"
+                  ><strong id="forecast-day-0">Today</strong
+                  ><span id="forecast-temperature-0">--</span
+                  ><span id="forecast-condition-0">--</span></span
+                >
+                <span class="forecast-day"
+                  ><strong id="forecast-day-1">--</strong
+                  ><span id="forecast-temperature-1">--</span
+                  ><span id="forecast-condition-1">--</span></span
+                >
+                <span class="forecast-day"
+                  ><strong id="forecast-day-2">--</strong
+                  ><span id="forecast-temperature-2">--</span
+                  ><span id="forecast-condition-2">--</span></span
+                >
+                <span class="forecast-day"
+                  ><strong id="forecast-day-3">--</strong
+                  ><span id="forecast-temperature-3">--</span
+                  ><span id="forecast-condition-3">--</span></span
+                >
               </div>
-              <div class="weather-stat">
-                <span class="weather-stat-label">Rain chance</span>
-                <span class="weather-stat-value" id="weather-rain">--</span>
-              </div>
-            </div>
-            <div class="forecast" aria-label="Four day forecast">
-              <span class="forecast-day"
-                ><strong id="forecast-day-0">Today</strong
-                ><span id="forecast-temperature-0">--</span
-                ><span id="forecast-condition-0">--</span></span
-              >
-              <span class="forecast-day"
-                ><strong id="forecast-day-1">--</strong
-                ><span id="forecast-temperature-1">--</span
-                ><span id="forecast-condition-1">--</span></span
-              >
-              <span class="forecast-day"
-                ><strong id="forecast-day-2">--</strong
-                ><span id="forecast-temperature-2">--</span
-                ><span id="forecast-condition-2">--</span></span
-              >
-              <span class="forecast-day"
-                ><strong id="forecast-day-3">--</strong
-                ><span id="forecast-temperature-3">--</span
-                ><span id="forecast-condition-3">--</span></span
-              >
-            </div>
-          </section>
-        </div>
-        <div class="menu-wrap">
-          <button
-            class="menu-trigger"
-            type="button"
-            aria-expanded="false"
-            aria-controls="garden-menu"
-          >
-            <span class="menu-label">Home</span>
-            <span class="menu-chevron" aria-hidden="true">⌄</span>
-          </button>
-          <div class="menu-panel" id="garden-menu" hidden>
-            <button class="menu-option" type="button" data-view="main-view">
-              Home
-            </button>
-            <button
-              class="menu-option"
-              type="button"
-              data-view="add-products-view"
-            >
-              Add Products
-            </button>
-            <button
-              class="menu-option"
-              type="button"
-              data-view="user-settings-view"
-            >
-              User Settings
-            </button>
-            <button class="menu-option" type="button" data-view="friends-view">
-              Friends
-            </button>
+            </section>
           </div>
-        </div>
-        <div class="settings-wrap">
-          <button
-            class="settings"
-            type="button"
-            aria-label="Settings"
-            aria-expanded="false"
-            aria-controls="settings-panel"
-          >
-            <span aria-hidden="true">⚙</span>
-          </button>
-          <section
-            class="settings-panel"
-            id="settings-panel"
-            aria-label="User settings"
-            hidden
-          >
-            <h2 class="settings-heading">User settings</h2>
-            <label class="setting-row">
-              <span class="setting-copy">
-                <strong>Dark mode</strong>
-                <small>Use a darker garden view</small>
-              </span>
-              <input class="dark-mode-toggle" type="checkbox" />
-            </label>
-            <label class="setting-row">
-              <span class="setting-copy">
-                <strong>Notifications</strong>
-                <small>Get garden reminders</small>
-              </span>
-              <input type="checkbox" checked />
-            </label>
-            <label class="setting-row">
-              <span class="setting-copy">
-                <strong>Temperature</strong>
-                <small>Show readings in Fahrenheit</small>
-              </span>
-              <input type="checkbox" checked />
-            </label>
-          </section>
-        </div>
-      </nav>
+          <h1>Garden Guard</h1>
+          <div class="menu-wrap" hidden>
+            <button
+              class="menu-trigger"
+              type="button"
+              aria-expanded="false"
+              aria-controls="garden-menu"
+            >
+              <span class="menu-label">Home</span>
+              <span class="menu-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="menu-panel" id="garden-menu" hidden>
+              <button class="menu-option" type="button" data-view="main-view">
+                Home
+              </button>
+              <button
+                class="menu-option"
+                type="button"
+                data-view="user-settings-view"
+              >
+                User Settings
+              </button>
+            </div>
+          </div>
+          <div class="settings-wrap">
+            <button
+              class="settings"
+              type="button"
+              aria-label="Settings"
+              aria-expanded="false"
+              aria-controls="settings-panel"
+            >
+              <span aria-hidden="true">⚙</span>
+            </button>
+            <section
+              class="settings-panel"
+              id="settings-panel"
+              aria-label="User settings"
+              hidden
+            >
+              <label class="setting-row">
+                <span class="setting-copy">
+                  <strong>Dark mode</strong>
+                  <small>Use a darker garden view</small>
+                </span>
+                <input class="dark-mode-toggle" type="checkbox" />
+              </label>
+              <label class="setting-row">
+                <span class="setting-copy">
+                  <strong>Notifications</strong>
+                  <small>Get garden reminders</small>
+                </span>
+                <input type="checkbox" checked />
+              </label>
+              <div class="setting-row temperature-setting">
+                <span class="setting-copy">
+                  <strong>Temperature</strong>
+                  <small>Choose one unit</small>
+                </span>
+                <span
+                  class="temperature-options"
+                  role="group"
+                  aria-label="Temperature unit"
+                >
+                  <label class="temperature-option">
+                    <input
+                      class="temperature-unit-toggle"
+                      type="checkbox"
+                      value="fahrenheit"
+                      aria-label="Fahrenheit"
+                      checked
+                    />
+                    Fahrenheit
+                  </label>
+                  <label class="temperature-option">
+                    <input
+                      class="temperature-unit-toggle"
+                      type="checkbox"
+                      value="celsius"
+                      aria-label="Celsius"
+                    />
+                    Celsius
+                  </label>
+                </span>
+              </div>
+            </section>
+          </div>
+        </nav>
+      </header>
 
       <section class="content-view" id="main-view" aria-label="Garden overview">
         <section class="dashboard-intro" aria-label="Garden summary">
@@ -170,11 +183,40 @@
         </section>
 
         <section class="status-grid" aria-label="Garden status">
-          <article class="status-card">
-            <span class="status-card-label">System health</span
-            ><strong class="status-card-value">Excellent</strong
-            ><span class="status-card-note">All devices online</span>
-          </article>
+          <details class="status-card system-health-card">
+            <summary class="system-health-summary">
+              <span class="status-card-label">System health</span>
+              <span
+                class="status-card-value status-dot status-dot-green"
+                id="system-health-status"
+                role="img"
+                aria-label="System health: healthy"
+              ></span>
+              <span class="status-card-note" id="system-health-note"
+                >Connecting to Firestore...</span
+              >
+            </summary>
+            <section class="connected-products" aria-labelledby="devices-heading">
+              <h3 id="devices-heading">Connected products</h3>
+              <div class="device-grid">
+                <article class="device-card">
+                  <span class="device-icon" aria-hidden="true">◉</span>
+                  <strong>Garden camera</strong>
+                  <small>Camera stream</small>
+                </article>
+                <article class="device-card">
+                  <span class="device-icon" aria-hidden="true">◌</span>
+                  <strong>Soil sensor 1</strong>
+                  <small>Soil moisture</small>
+                </article>
+                <article class="device-card">
+                  <span class="device-icon" aria-hidden="true">◌</span>
+                  <strong>Soil sensor 2</strong>
+                  <small>Soil moisture</small>
+                </article>
+              </div>
+            </section>
+          </details>
           <article class="status-card">
             <span class="status-card-label">Today</span
             ><strong class="status-card-value" id="dashboard-temperature"
@@ -185,65 +227,29 @@
           </article>
           <article class="status-card">
             <span class="status-card-label">Soil moisture</span
-            ><strong class="status-card-value">64%</strong
-            ><span class="status-card-note">Within your target range</span>
+            ><strong class="status-card-value" id="dashboard-soil-moisture"
+              >--</strong
+            ><span class="status-card-note" id="dashboard-soil-note"
+              >Loading Firestore readings</span
+            >
           </article>
           <article class="status-card">
             <span class="status-card-label">Motion alerts</span
-            ><strong class="status-card-value">2</strong
-            ><span class="status-card-note">Since yesterday</span>
+            ><strong class="status-card-value" id="dashboard-motion-alerts"
+              >--</strong
+            ><span class="status-card-note" id="dashboard-motion-note"
+              >Loading Firestore events</span
+            >
           </article>
-        </section>
-
-        <section class="profile-row" aria-label="User image placeholder">
-          <button
-            class="user-image"
-            type="button"
-            aria-label="Open user settings"
-          >
-            GK
-          </button>
-          <p class="profile-name">Garden Keeper<small>Garden owner</small></p>
-        </section>
-
-        <section aria-labelledby="devices-heading">
-          <div class="section-heading">
-            <h2 id="devices-heading">Connected products</h2>
-            <span>3 online</span>
-          </div>
-          <div class="device-grid">
-            <article class="device-card">
-              <span class="device-icon" aria-hidden="true">◉</span
-              ><strong>Garden camera</strong><small>Online · Live</small>
-            </article>
-            <article class="device-card">
-              <span class="device-icon" aria-hidden="true">◌</span
-              ><strong>Soil sensor</strong><small>64% moisture</small>
-            </article>
-            <article class="device-card">
-              <span class="device-icon" aria-hidden="true">⌁</span
-              ><strong>Motion detector</strong><small>2 recent alerts</small>
-            </article>
-          </div>
         </section>
 
         <section aria-labelledby="activity-heading">
           <div class="section-heading">
             <h2 id="activity-heading">Recent activity</h2>
-            <span>Today</span>
+            <span>Firestore</span>
           </div>
-          <ul class="timeline">
-            <li class="timeline-item">
-              Camera checked in from the backyard<small>2 minutes ago</small>
-            </li>
-            <li class="timeline-item">
-              Soil moisture reached its target range<small
-                >18 minutes ago</small
-              >
-            </li>
-            <li class="timeline-item">
-              Motion detected near the garden gate<small>1 hour ago</small>
-            </li>
+          <ul class="timeline" id="activity-timeline">
+            <li class="timeline-item">Loading Firestore events...</li>
           </ul>
         </section>
 
@@ -255,7 +261,7 @@
           >
             <img
               class="live-feed-stream"
-              src="http://153.106.82.220:8000/stream.mjpg"
+              src="http://153.106.65.75:8000/stream.mjpg"
               alt="Live backyard camera feed"
             />
             <span class="live-feed-topline">
@@ -516,9 +522,16 @@
           </div>
         </div>
       </section>
+
+      <div class="garden-blooms" aria-hidden="true">
+        <span class="garden-bloom bloom-rose">✿</span>
+        <span class="garden-bloom bloom-gold">❀</span>
+        <span class="garden-bloom bloom-lilac">✿</span>
+        <span class="garden-bloom bloom-coral">❀</span>
+        <span class="garden-bloom bloom-rose">✿</span>
+      </div>
     </main>
-    <script src="api.js"></script>
-    <script src="javascript/app.js"></script>
+    <script type="module" src="javascript/app.js?v=10"></script>
     <script src="javascript/live-feed.js"></script>
   </body>
 </html>

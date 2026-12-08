@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: Georgia, "Times New Roman", serif;
   color: #18352a;
-  background: #edf4ec;
+  background: #f6f1ed;
 }
 
 * {
@@ -17,20 +17,30 @@ body {
   padding: 64px 24px 24px;
   background:
     radial-gradient(
-      circle at 15% 10%,
-      rgba(220, 238, 215, 0.9),
-      transparent 34%
+      circle at 8% 12%,
+      rgba(255, 216, 222, 0.72),
+      transparent 28%
     ),
-    linear-gradient(145deg, #f8fbf5 0%, #e6f0e5 100%);
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(226, 216, 248, 0.7),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 84% 90%,
+      rgba(255, 231, 187, 0.62),
+      transparent 32%
+    ),
+    linear-gradient(145deg, #fffdfa 0%, #f2eee8 100%);
 }
 
 .page {
   width: min(100%, 680px);
   padding: 30px 26px 26px;
-  border: 1px solid #d7e5d4;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 20px 45px rgba(32, 66, 42, 0.1);
+  border: 1px solid rgba(233, 221, 216, 0.95);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 28px 70px rgba(100, 69, 73, 0.13);
 }
 
 .topbar {
@@ -39,7 +49,7 @@ body {
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 22px;
-  border-bottom: 1px solid #e4ede2;
+  border-bottom: 1px solid #efe5e1;
 }
 
 h1 {
@@ -70,7 +80,9 @@ h1 {
   margin-top: 26px;
   border: 1px solid #c9dcc8;
   border-radius: 8px;
-  background: #eaf4e8;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(226, 216, 248, 0.7), transparent 38%),
+    linear-gradient(135deg, #f7e9ed 0%, #e9f1e4 52%, #e9e2f4 100%);
   color: #5e8f5b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.9rem;
@@ -113,7 +125,7 @@ h1 {
 }
 
 .camera-live {
-  color: #b65745;
+  color: #c45f76;
 }
 
 .status {
@@ -127,7 +139,7 @@ h1 {
 .photos {
   margin-top: 30px;
   padding-top: 24px;
-  border-top: 1px solid #e4ede2;
+  border-top: 1px solid #efe5e1;
 }
 
 .photos-heading {
@@ -146,15 +158,34 @@ h1 {
   aspect-ratio: 4 / 3;
   display: grid;
   place-items: center;
-  border: 1px solid #c9dcc8;
-  border-radius: 8px;
-  background: #eaf4e8;
+  border: 1px solid #d7e5d4;
+  border-radius: 14px;
+  background: #f0f7ed;
   color: #5e8f5b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+.photo-placeholder:nth-child(2) {
+  border-color: #d7e3ef;
+  background: #f0f6fc;
+  color: #557c9c;
+}
+
+.photo-placeholder:nth-child(3) {
+  border-color: #efd9df;
+  background: #fff2f4;
+  color: #a95670;
+}
+
+.photo-placeholder img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 @media (max-width: 480px) {
@@ -166,4 +197,82 @@ h1 {
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+body.dark-mode {
+  color-scheme: dark;
+  color: #f2eadc;
+  background:
+    radial-gradient(
+      circle at 10% 12%,
+      rgba(103, 63, 83, 0.34),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 92% 18%,
+      rgba(57, 99, 73, 0.3),
+      transparent 30%
+    ),
+    linear-gradient(145deg, #171d1b 0%, #252b27 100%);
+}
+
+body.dark-mode .page {
+  background: #252f2a;
+  border-color: #4a5d50;
+  box-shadow: 0 28px 70px rgba(5, 12, 9, 0.46);
+}
+
+body.dark-mode .topbar,
+body.dark-mode .photos {
+  border-color: #46594b;
+}
+
+body.dark-mode h1,
+body.dark-mode .photos-heading {
+  color: #f4e8d5;
+}
+
+body.dark-mode .back-link {
+  color: #e7c77f;
+}
+
+body.dark-mode .back-link:hover {
+  color: #f4e8d5;
+}
+
+body.dark-mode .camera-frame {
+  background: #2b3c32;
+  border-color: #506b55;
+  color: #c5dba9;
+}
+
+body.dark-mode .camera-topline,
+body.dark-mode .camera-bottomline {
+  color: #f2eadc;
+}
+
+body.dark-mode .camera-live {
+  color: #f0a3b6;
+}
+
+body.dark-mode .status {
+  color: #bdc9b8;
+}
+
+body.dark-mode .photo-placeholder {
+  background: #2b3c32;
+  border-color: #506b55;
+  color: #c5dba9;
+}
+
+body.dark-mode .photo-placeholder:nth-child(2) {
+  background: #2d3941;
+  border-color: #4f6571;
+  color: #b7d4ee;
+}
+
+body.dark-mode .photo-placeholder:nth-child(3) {
+  background: #403039;
+  border-color: #70505f;
+  color: #dbb8e9;
 }

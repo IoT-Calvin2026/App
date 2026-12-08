@@ -1,52 +1,48 @@
 # Garden Guard App
 
-Garden Guard is a static HTML/CSS/JavaScript frontend hosted by Firebase and a
-separate Flask API that reads Firestore data.
+Garden Guard is a static web app hosted by Firebase. The dashboard reads
+Firestore directly with the Firebase Web SDK without sign-in. No custom
+server/API is required.
 
-## Structure
+## Firestore data
 
-- `public/` - deployable frontend files
-- `backend/Backend/` - Flask and Firestore API repository
-- `firebase.json` - Firebase Hosting configuration
-- `.github/workflows/` - Firebase Hosting preview and production deployments
+The dashboard reads `event`, `motion_detection`, and `sensor_reading` in the
+`garden-guard-2ef76` project without sign-in. Client-side writes are denied by
+[`firestore.rules`](./firestore.rules).
+The Live Feed resolves each motion record's `imagePath` under
+`detections/` in the configured Firebase Storage bucket. Those images are
+publicly readable under [`storage.rules`](./storage.rules).
 
-## Frontend
+The web app is registered in Firebase. Its client configuration is in
+[`public/api.js`](./public/api.js); Firebase web API keys identify the project
+and are expected to be present in browser code. Firestore Security Rules control
+access; hiding this configuration does not secure the data.
 
-The frontend connects to the local Garden Guard API at
-`http://localhost:5000` by default. Routes are centralized in
-`public/api.js`, including collection and document-detail methods for events,
-motion, and soil moisture.
+## Firebase setup
 
-For a deployed backend, set the API origin before loading `public/index.html`:
+1. Deploy the read-only rules for Firestore and Storage:
 
-```html
-<script>
-	window.GARDEN_GUARD_API_BASE_URL = "https://your-api.example.com";
-</script>
-<script src="api.js"></script>
-```
+   ```bash
+   firebase deploy --only firestore:rules,storage
+   ```
 
-Alternatively, set `garden-guard-api-base-url` in local storage. With no API
-base URL or backend available, the dashboard remains usable and shows empty
-connection states instead of failing to load.
+   The deployed project must allow anonymous reads on `event`,
+   `motion_detection`, and `sensor_reading`, plus objects under `detections/`.
 
-## Local Development
+4. Run locally with the Firebase Hosting emulator:
 
-Start the backend from `backend/Backend/`:
+   ```bash
+   firebase emulators:start --only hosting
+   ```
 
-```bash
-source .venv/bin/activate
-python app.py
-```
+   The browser reads Firestore directly on page load. Use DevTools → Network to
+   inspect Firestore and Storage requests.
 
-Serve the frontend from the project root with any static file server. For
-Firebase Hosting emulation, run:
+Public reads expose the contents of the configured collections to anyone.
+Review the deployed rules before sharing the app broadly, especially if these
+collections contain private camera images or garden data.
 
-```bash
-firebase emulators:start --only hosting
-```
-
-Deploy the frontend with:
+## Deploy hosting
 
 ```bash
 firebase deploy --only hosting
